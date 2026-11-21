@@ -40,11 +40,12 @@ catalog() { curl -fsS --max-time 5 "$API" 2>/dev/null || echo "[]"; }
 count_videos() { catalog | grep -o '"id":' | wc -l | tr -d ' '; }
 in_catalog() { catalog | grep -q "\"filename\":\"$1\""; }
 
-# make_video <path> <seconds> <tone Hz>; unique bytes per run via metadata
+# make_video <path> <seconds> <tone Hz>; unique bytes per run via metadata.
+# -crf 10 makes a high-bitrate source, so the consumer's CRF 23 re-encode visibly shrinks it.
 make_video() {
   mkdir -p "$(dirname "$1")"
   ffmpeg -loglevel error -y -f lavfi -i "testsrc2=size=320x240:rate=25" -f lavfi -i "sine=frequency=$3" \
-    -t "$2" -c:v libx264 -pix_fmt yuv420p -c:a aac -metadata comment="e2e-$RUN_ID-$1" "$1"
+    -t "$2" -c:v libx264 -crf 10 -pix_fmt yuv420p -c:a aac -metadata comment="e2e-$RUN_ID-$1" "$1"
 }
 
 # producer <folder...>  -> output in $WORK/producer.log
